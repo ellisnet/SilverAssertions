@@ -30,9 +30,9 @@ REPOSITORY LAYOUT
     LICENSE                   Apache License 2.0.
     THIRD-PARTY-NOTICES.txt   Notices for FluentAssertions, Chill, Reflectify.
     icon-codebrix-128.png     Package icon.
-    global.json               Selects the Microsoft.Testing.Platform test
-                              runner; pins no SDK version. Load-bearing - see
-                              BUILDING and TESTING.
+    global.json               Pins the .NET SDK to 10.0.404 or a later 10.0.x
+                              and selects the Microsoft.Testing.Platform test
+                              runner. Load-bearing - see BUILDING and TESTING.
     SilverAssertions.slnx     Solution; also carries the Solution Items folder.
 
     src/SilverAssertions/     The library. Sub-folders map to namespaces:
@@ -68,9 +68,10 @@ REPOSITORY LAYOUT
         TestAssemblyA/, TestAssemblyB/      Fixture assemblies used by the
                                             assembly and type-selector specs.
         TestFrameworks/XUnit3.Tests/        Smoke tests, one per supported
-        TestFrameworks/XUnit4.Tests/        framework (and per xunit.v3 package
-        TestFrameworks/NUnit4.Tests/        line), proving the right assertion
-        TestFrameworks/MSTestV4.Tests/      exception type is thrown.
+        TestFrameworks/XUnit4.Tests/        framework (and per xunit.v3 or
+        TestFrameworks/NUnit4.Tests/        NUnit package line), proving the
+        TestFrameworks/NUnit5.Tests/        right assertion exception type is
+        TestFrameworks/MSTestV4.Tests/      thrown.
         TestFrameworks/MSpec.Tests/
 
     libs/
@@ -82,9 +83,16 @@ REPOSITORY LAYOUT
 
 BUILDING
 ========
-Everything targets net10.0; a .NET 10 SDK is the only prerequisite. There is no
-Directory.Build.props and no build script. There IS a global.json at the
-repository root, and it is load-bearing - see TESTING below.
+Everything targets net10.0; a .NET 10 SDK, 10.0.404 or later, is the only
+prerequisite. There is no Directory.Build.props and no build script. There IS a
+global.json at the repository root, and it does two things:
+
+  - It pins the SDK: "version": "10.0.404" with "rollForward": "latestFeature"
+    and "allowPrerelease": false. That accepts 10.0.404 or any later 10.0.x
+    SDK, but never a .NET 11 (or later) SDK, even when one is installed, and
+    never a preview. With no suitable 10.0.x SDK installed, the build fails
+    with an SDK-resolution error.
+  - It selects the test runner, which is load-bearing - see TESTING below.
 
     dotnet restore SilverAssertions.slnx
     dotnet build SilverAssertions.slnx -c Release
@@ -116,7 +124,9 @@ single test. Why it takes two commands:
   - MSpec.Tests therefore carries its own global.json pinning it to VSTest.
     global.json is resolved from the CURRENT DIRECTORY, not per project, so
     that file only takes effect when dotnet test is invoked from inside that
-    folder - hence the "cd". Do not delete it.
+    folder - hence the "cd". Do not delete it. It has no "sdk" section, and
+    global.json files are not merged, so the root file's SDK pin does not
+    apply there either: that command uses the newest installed SDK.
 
 The first command uses --test-modules (a glob over already-built assemblies)
 instead of --solution, because that is the only form that runs several projects
@@ -174,8 +184,8 @@ tests/SilverAssertions.Tests/JitOptimization.cs. They run normally in Debug and
 skip in Release, so BOTH configurations report zero failures and a real
 regression cannot hide among expected ones.
 
-    Debug:    6391 total, 0 failed, 0 skipped
-    Release:  6391 total, 0 failed, 4 skipped
+    Debug:    6400 total, 0 failed, 0 skipped
+    Release:  6400 total, 0 failed, 4 skipped
 
 JitOptimization keys off DebuggableAttribute.IsJITOptimizerDisabled rather than
 "#if DEBUG", so it follows the optimization setting itself: a Release build with
@@ -189,8 +199,8 @@ Notes:
     (typed DataSet specs), TestAssemblyA, TestAssemblyB and the vendored
     DennisDoomen.ChillBdd project (the GivenSubject/TestFor base classes used by
     AssertionOptionsTests).
-  - The five projects under tests/TestFrameworks exist so that the adapters in
-    src/SilverAssertions/Execution really are exercised. Keep all five
+  - The six projects under tests/TestFrameworks exist so that the adapters in
+    src/SilverAssertions/Execution really are exercised. Keep all six
     building; a broken one means the corresponding adapter is untested.
   - XUnit3.Tests and XUnit4.Tests are NOT duplicates. Both drive the same
     XUnit3TestFramework adapter, which binds by assembly name
@@ -203,17 +213,27 @@ Notes:
     generation into the package NAME so the package VERSION could follow
     SemVer independently, so "xunit.v3 4.0.0" means version 4.0.0 of the
     xUnit.net v3 line. A future generation would be a package named xunit.v4.
+  - NUnit4.Tests and NUnit5.Tests are NOT duplicates either, for the same
+    reason. Both drive the same NUnitTestFramework adapter, which binds by
+    assembly name (nunit.framework) and throws NUnit.Framework.
+    AssertionException; NUnit 5 kept both names, so one adapter serves both
+    major versions. They pin different package lines: NUnit4.Tests stays on
+    NUnit 4.x, NUnit5.Tests tracks the current 5.x. Each csproj carries a
+    comment saying so; do not "consolidate" them, and do not bump NUnit4.Tests
+    during a package sweep. Both use the same NUnit3TestAdapter package -
+    despite the "3" in its name, it runs NUnit 4 and 5 tests too.
   - Their runners differ, and the differences are deliberate. XUnit3.Tests and
     XUnit4.Tests are MTP-capable out of the box. MSTestV4.Tests sets
-    EnableMSTestRunner, and NUnit4.Tests sets EnableNUnitRunner; both also need
-    OutputType=Exe, because an MTP test project hosts its own runner and must
-    be an executable. MSpec.Tests stays on VSTest - see TESTING.
-  - Do not put an IncludeAssets filter on NUnit4.Tests' NUnit3TestAdapter
-    reference. The usual "runtime; build; native; contentfiles; analyzers;
-    buildtransitive" boilerplate omits "compile", and the MTP runner's
-    generated entry point must compile against Microsoft.Testing.Platform,
-    which that adapter supplies transitively. With the filter in place the
-    project fails to build with CS0234.
+    EnableMSTestRunner, and NUnit4.Tests and NUnit5.Tests set
+    EnableNUnitRunner; all three also need OutputType=Exe, because an MTP test
+    project hosts its own runner and must be an executable. MSpec.Tests stays
+    on VSTest - see TESTING.
+  - Do not put an IncludeAssets filter on the NUnit3TestAdapter reference in
+    NUnit4.Tests or NUnit5.Tests. The usual "runtime; build; native;
+    contentfiles; analyzers; buildtransitive" boilerplate omits "compile", and
+    the MTP runner's generated entry point must compile against
+    Microsoft.Testing.Platform, which that adapter supplies transitively. With
+    the filter in place the project fails to build with CS0234.
   - Test-class and file naming follows the upstream shape: one file per method
     group, e.g. StringAssertionTests.Contain.cs, all declaring
     "public partial class StringAssertionTests". Test method names are

@@ -25,6 +25,7 @@
     <Project Path="tests/TestFrameworks/MSpec.Tests/MSpec.Tests.csproj" />
     <Project Path="tests/TestFrameworks/MSTestV4.Tests/MSTestV4.Tests.csproj" />
     <Project Path="tests/TestFrameworks/NUnit4.Tests/NUnit4.Tests.csproj" />
+    <Project Path="tests/TestFrameworks/NUnit5.Tests/NUnit5.Tests.csproj" />
     <Project Path="tests/TestFrameworks/XUnit3.Tests/XUnit3.Tests.csproj" />
     <Project Path="tests/TestFrameworks/XUnit4.Tests/XUnit4.Tests.csproj" />
   </Folder>

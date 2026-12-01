@@ -50,14 +50,16 @@ the details.
     tests/TestFrameworks/XUnit3.Tests
     tests/TestFrameworks/XUnit4.Tests
     tests/TestFrameworks/NUnit4.Tests
+    tests/TestFrameworks/NUnit5.Tests
     tests/TestFrameworks/MSTestV4.Tests
     tests/TestFrameworks/MSpec.Tests
-        Five one-test projects. Each asserts that a failing SilverAssertions
+        Six one-test projects. Each asserts that a failing SilverAssertions
         assertion throws the right framework's own assertion-exception type,
         which is what proves the framework adapters work. XUnit3.Tests and
         XUnit4.Tests cover the same adapter against different xunit.v3 package
-        lines (3.x and 4.x respectively) - see MAINTAINER-README.txt. XUnit3,
-        XUnit4, NUnit4 and MSTestV4 are covered by the first command above;
+        lines (3.x and 4.x respectively); NUnit4.Tests and NUnit5.Tests do the
+        same for NUnit 4.x and 5.x - see MAINTAINER-README.txt. XUnit3, XUnit4,
+        NUnit4, NUnit5 and MSTestV4 are covered by the first command above;
         MSpec.Tests needs the second one, because Machine.Specifications has no
         Microsoft Testing Platform runner and the project is pinned to VSTest
         by its own global.json.

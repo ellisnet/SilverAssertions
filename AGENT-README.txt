@@ -2513,10 +2513,11 @@ Feature-to-test-file map (paths relative to the base URL above):
     -> tests/SilverAssertions.Tests/Execution/FallbackTestFrameworkTests.cs
 
   Per-framework smoke tests (xUnit v3 on the xunit.v3 3.x and 4.x package
-  lines, NUnit v4, MSTest v4, MSpec)
+  lines, NUnit v4 and v5, MSTest v4, MSpec)
     -> tests/TestFrameworks/XUnit3.Tests/FrameworkTests.cs
     -> tests/TestFrameworks/XUnit4.Tests/FrameworkTests.cs
     -> tests/TestFrameworks/NUnit4.Tests/FrameworkTests.cs
+    -> tests/TestFrameworks/NUnit5.Tests/FrameworkTests.cs
     -> tests/TestFrameworks/MSTestV4.Tests/FrameworkTests.cs
     -> tests/TestFrameworks/MSpec.Tests/FrameworkTests.cs
 
